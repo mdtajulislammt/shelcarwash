@@ -92,7 +92,7 @@ export function SettingsModal({
           </h4>
           <ProfileFormFields state={profileForm} />
           <p className="text-[11px] text-zinc-400">
-            Pre-filled when you book. Leave the address empty if you prefer studio drop-off.
+            Pre-filled when you book. We come to this address for every service.
           </p>
         </div>
 

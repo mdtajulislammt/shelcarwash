@@ -1,5 +1,4 @@
 import { useMemo } from 'react';
-import { SITE } from '@/config/site';
 import { useBookings } from '@/features/bookings/hooks/useBookings';
 import { useLookupStore } from '@/features/bookings/store/lookupStore';
 import { useProfile } from '@/features/profile/hooks/useProfile';
@@ -55,11 +54,10 @@ export function useAccount() {
         }
       : null;
 
-    const lastMobile = bookings.find((b) => b.customer.serviceType === 'mobile')?.customer;
     const serviceAddress = saved?.streetAddress
       ? formatProfileAddress(saved)
-      : lastMobile
-        ? formatServiceAddress(lastMobile)
+      : lastBooking
+        ? formatServiceAddress(lastBooking)
         : null;
 
     return {
@@ -68,7 +66,7 @@ export function useAccount() {
       bookings,
       upcoming,
       events,
-      schedule: buildSchedule(upcoming, events, today, SITE.studioAddress),
+      schedule: buildSchedule(upcoming, events, today),
       settings,
       savedProfile: saved ?? null,
       profile,

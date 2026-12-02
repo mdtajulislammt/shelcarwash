@@ -1,3 +1,5 @@
+import { Info } from 'lucide-react';
+import { CONDITION_NOTE } from '@/config/site';
 import { formatDateString } from '@/lib/dates';
 import { formatCurrency, formatSlotLabel } from '@/lib/format';
 import type { AddOn, Customer, Package, RecurringFrequency, VehicleCategory } from '@/types';
@@ -27,10 +29,7 @@ function Row({ label, value }: { label: string; value: string }) {
 /** Order summary + cancellation policy shown before payment. */
 export function Review(props: ReviewProps) {
   const { pkg, addOns, vehicle, customer, date, slotId, totalPrice } = props;
-  const location =
-    customer.serviceType === 'mobile'
-      ? `${customer.streetAddress}, ${customer.city} ${customer.zipCode}`
-      : 'Studio Drop-off';
+  const location = `${customer.streetAddress}, ${customer.city} ${customer.zipCode}`;
 
   return (
     <div className="space-y-3">
@@ -52,8 +51,12 @@ export function Review(props: ReviewProps) {
           {addOns.length > 0 && (
             <Row label="Add-ons:" value={addOns.map((a) => a.name).join(', ')} />
           )}
-          {props.isRecurring && <Row label="Reoccurring:" value={props.recurringFrequency} />}
+          {props.isRecurring && <Row label="Recurring:" value={props.recurringFrequency} />}
         </div>
+      </div>
+      <div className="p-3 rounded-xl bg-page border border-zinc-800 text-xs text-zinc-300 flex items-start space-x-2">
+        <Info className="w-4 h-4 text-brand shrink-0 mt-0.5" />
+        <p>{CONDITION_NOTE}</p>
       </div>
       <CancellationPolicy />
     </div>

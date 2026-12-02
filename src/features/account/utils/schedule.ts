@@ -27,7 +27,7 @@ const STATUS_TEXT: Record<Booking['status'], string> = {
   cancelled: 'Cancelled',
 };
 
-export function bookingToScheduleItem(b: Booking, studioAddress: string): ScheduleItem {
+export function bookingToScheduleItem(b: Booking): ScheduleItem {
   const slot = TIME_SLOTS.find((s) => s.id === b.slotId);
   return {
     id: `booking-${b.id}`,
@@ -38,8 +38,7 @@ export function bookingToScheduleItem(b: Booking, studioAddress: string): Schedu
     timeLabel: slot?.label ?? formatTime(b.slotId),
     title: b.service.name,
     vehicle: formatVehicle(b.customer),
-    location:
-      b.customer.serviceType === 'mobile' ? formatServiceAddress(b.customer) : studioAddress,
+    location: formatServiceAddress(b.customer),
     statusLabel: b.paymentStatus === 'pending' ? 'Pending Payment' : STATUS_TEXT[b.status],
     sourceId: b.id,
   };
@@ -66,12 +65,8 @@ export function buildSchedule(
   bookings: Booking[],
   events: ManualEvent[],
   today: string,
-  studioAddress: string,
 ): ScheduleItem[] {
-  return [
-    ...bookings.map((b) => bookingToScheduleItem(b, studioAddress)),
-    ...events.map(eventToScheduleItem),
-  ]
+  return [...bookings.map(bookingToScheduleItem), ...events.map(eventToScheduleItem)]
     .filter((i) => i.date >= today)
     .sort((a, b) => `${a.date}${a.startTime}`.localeCompare(`${b.date}${b.startTime}`));
 }

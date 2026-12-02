@@ -26,7 +26,7 @@ export function CheckoutModal({ open, onClose, onDone }: CheckoutModalProps) {
   const customer = useBookingStore((s) => s.customer);
   const date = useBookingStore((s) => s.date);
   const slotId = useBookingStore((s) => s.slotId);
-  const [method, setMethod] = useState<PaymentMethod>('card');
+  const [method, setMethod] = useState<PaymentMethod>('apple_pay');
   const createBooking = useCreateBooking();
   const booking = createBooking.data;
 

@@ -24,8 +24,8 @@ export function PrivacyPage() {
       <section>
         <h2>Payments</h2>
         <p>
-          Card and Google Pay payments are processed by our payment provider; we never store full
-          card numbers. Zelle and Venmo payments are sent directly to our business account.
+          Apple Pay payments are processed by our payment provider (Stripe); we never see or store
+          your payment details. Venmo and Zelle payments are sent directly to our business account.
         </p>
       </section>
       <section>

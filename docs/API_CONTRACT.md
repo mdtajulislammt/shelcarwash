@@ -23,11 +23,11 @@ Any non-2xx response:
 { "message": "Human readable message", "code": "SLOT_UNAVAILABLE", "details": {} }
 ```
 
-| Status | `code` examples                                                           |
-| ------ | ------------------------------------------------------------------------- |
-| 404    | `NOT_FOUND`                                                               |
-| 409    | `SLOT_UNAVAILABLE`, `CANCELLATION_WINDOW_CLOSED`                          |
-| 422    | `VALIDATION_ERROR`, `UNKNOWN_SERVICE`, `DATE_NOT_BOOKABLE`, `OUT_OF_AREA` |
+| Status | `code` examples                                                              |
+| ------ | ---------------------------------------------------------------------------- |
+| 404    | `NOT_FOUND`                                                                  |
+| 409    | `SLOT_UNAVAILABLE`, `CANCELLATION_WINDOW_CLOSED`, `RESCHEDULE_WINDOW_CLOSED` |
+| 422    | `VALIDATION_ERROR`, `UNKNOWN_SERVICE`, `DATE_NOT_BOOKABLE`, `OUT_OF_AREA`    |
 
 `message` is shown to the customer as-is.
 
@@ -136,7 +136,7 @@ Request (`CreateBookingRequest`):
   "addonIds": ["headlight-restoration"],
   "date": "2026-11-25",
   "slotId": "11:00",
-  "paymentMethod": "card",
+  "paymentMethod": "apple_pay",
   "isRecurring": false,
   "recurringFrequency": null,
   "customer": {
@@ -158,9 +158,9 @@ Request (`CreateBookingRequest`):
 }
 ```
 
-- `paymentMethod` ∈ `card | google_pay | zelle | venmo`.
-- `recurringFrequency` ∈ `weekly | bi-weekly | monthly | null`; ignored unless the package category is `maintenance`.
-- For `serviceType: "mobile"`, `streetAddress`, `city` (service-area city), `state` (`CA`) and `zipCode` (service-area ZIP) are required. `state` defaults to `CA` when missing.
+- `paymentMethod` ∈ `apple_pay | venmo | zelle`.
+- `recurringFrequency` ∈ `weekly | bi-weekly | monthly | null`; ignored when `isRecurring` is `false`.
+- `serviceType` is always `"mobile"`. `streetAddress`, `city` (service-area city), `state` (`CA`) and `zipCode` (service-area ZIP) are required. `state` defaults to `CA` when missing.
 
 Server responsibilities: validate, re-check the slot (409 if taken), compute price
 **server-side** (`Math.round(basePrice × vehicleMultiplier) + Σ addOn.price`), store, send the
@@ -193,7 +193,7 @@ Response `201` (`Booking`):
   "slotId": "11:00",
   "totalPrice": 513,
   "estimatedDurationMinutes": 285,
-  "paymentMethod": "card",
+  "paymentMethod": "apple_pay",
   "paymentStatus": "pending",
   "status": "confirmed",
   "isRecurring": false,
@@ -226,15 +226,32 @@ less than 24 hours away → `409 CANCELLATION_WINDOW_CLOSED`. Already cancelled 
 completed → `409`. Payments are **non-refundable** (re-service guarantee instead), so cancelling does
 not refund; `paymentStatus` stays as it was.
 
+## POST /api/bookings/:id/reschedule
+
+Request:
+
+```json
+{ "date": "2026-11-28", "slotId": "14:00" }
+```
+
+Returns the updated `Booking` with the new `date` and `slotId`. The booking keeps its `id`,
+`totalPrice`, `paymentStatus`, `paymentMethod`, and `status`.
+
+The **backend enforces**:
+
+- 24-hour rule from the current appointment start (`date` + `slotId`, LA time) → `409 RESCHEDULE_WINDOW_CLOSED`. Already cancelled / started / completed → `409`.
+- Target date within the bookable window → `422 DATE_NOT_BOOKABLE`.
+- Target slot available (excluding this booking's current slot) → `409 SLOT_UNAVAILABLE`.
+
 ## POST /api/payments/intent
 
-Only for `card` and `google_pay`. Zelle / Venmo bookings stay `paymentStatus: "pending"` until
+Only for `apple_pay`. Venmo / Zelle bookings stay `paymentStatus: "pending"` until
 staff mark them paid in the admin panel.
 
 Request:
 
 ```json
-{ "bookingId": "CC-M3X9K2ABCD12", "method": "card" }
+{ "bookingId": "CC-M3X9K2ABCD12", "method": "apple_pay" }
 ```
 
 Response:
@@ -252,7 +269,7 @@ Response:
 
 `status` ∈ `requires_payment_method | requires_confirmation | processing | succeeded`.
 The amount comes from the stored booking, never from the client. The browser confirms the
-`clientSecret` with Stripe.js (card element / Payment Request button for Google Pay); a Stripe
+`clientSecret` with Stripe.js (Express Checkout / Payment Request button for Apple Pay); a Stripe
 webhook (`payment_intent.succeeded`) sets the booking to `paymentStatus: "paid"` and
 `transactionId`.
 
@@ -334,15 +351,9 @@ Personal calendar entries ("Add Manual Event"). They do **not** reserve a slot.
 Calendar sync needs no endpoint: the browser builds "Add to Google Calendar" links and `.ics`
 files (`src/lib/calendarExport.ts`).
 
-## Google Wallet (planned)
-
-The payment step shows a "Connect to Google Wallet" button that only displays "coming soon" for
-now. Backend phase: the server creates the pass with its Google Wallet API issuer account
-(service-account key, never in the browser) and returns a signed `https://pay.google.com/gp/v/save/…`
-link for the browser to open.
-
 ## Google Maps key
 
 Address autocomplete runs in the browser with `VITE_GOOGLE_MAPS_API_KEY` (Maps JavaScript API +
-Places API (New)). No backend endpoint is involved. Restrict the key to the site's HTTP referrers;
-the ZIP is always re-checked with `POST /api/service-area/check` and on booking creation.
+Places API (New)). No backend endpoint is involved. Restrict the key to the site domain and
+`localhost:5173` (HTTP referrers); the ZIP is always re-checked with `POST /api/service-area/check`
+and on booking creation.

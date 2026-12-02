@@ -12,18 +12,18 @@ import {
 } from './mock/mockDb';
 
 /**
- * POST /api/payments/intent — card & Google Pay only.
- * Zelle / Venmo are manual: the booking stays `paymentStatus: "pending"` until staff confirm.
+ * POST /api/payments/intent — Apple Pay only.
+ * Venmo / Zelle are manual: the booking stays `paymentStatus: "pending"` until staff confirm.
  */
 export interface PaymentService {
   createIntent(request: CreatePaymentIntentRequest): Promise<PaymentIntent>;
 }
 
 /**
- * DEMO ONLY: the mock "charges" instantly and marks the booking paid.
- * In the backend phase this becomes a Stripe PaymentIntent: the server returns a
- * client secret, the browser confirms it with Stripe.js / Payment Request (Google Pay),
- * and a Stripe webhook flips the booking to "paid".
+ * DEMO ONLY: Apple Pay "charges" instantly and marks the booking paid.
+ * TODO(stripe): in the backend phase this becomes a Stripe PaymentIntent: the server returns a
+ * client secret, the browser confirms it with the Apple Pay sheet (Stripe Express Checkout /
+ * Payment Request), and a Stripe webhook flips the booking to "paid".
  */
 export function createMockPaymentService(opts: MockOptions = {}): PaymentService {
   const latency = opts.latencyMs ?? DEFAULT_LATENCY_MS * 2;

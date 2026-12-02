@@ -6,6 +6,7 @@ export const endpoints = {
   bookings: '/api/bookings',
   booking: (id: string) => `/api/bookings/${encodeURIComponent(id)}`,
   cancelBooking: (id: string) => `/api/bookings/${encodeURIComponent(id)}/cancel`,
+  rescheduleBooking: (id: string) => `/api/bookings/${encodeURIComponent(id)}/reschedule`,
   paymentIntent: '/api/payments/intent',
   authRequestCode: '/api/auth/code',
   authVerifyCode: '/api/auth/verify',

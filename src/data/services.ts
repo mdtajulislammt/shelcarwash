@@ -142,25 +142,6 @@ export const PACKAGES: Package[] = [
       'Complimentary 30-day ceramic inspection & wash',
     ],
   },
-  {
-    id: 'yearly-maintenance-pass',
-    name: 'Yearly Exterior Maintenance Package',
-    tagline: '26 total Bi-weekly exterior washes for 1 year',
-    description:
-      'Our ultimate annual maintenance pass. Enjoy bi-weekly (26 total) professional exterior hand washes, snow foam pre-soak, tire shine, and spray sealant all year long.',
-    durationMinutes: 60,
-    basePrice: 999,
-    popular: true,
-    category: 'maintenance',
-    features: [
-      '26 Bi-weekly exterior hand washes over 12 months',
-      'pH-neutral snow foam bath & scratch-free hand wash',
-      'Wheel barrel & tire de-greasing with satin tire gloss',
-      'Hydrophobic spray ceramic booster each session',
-      'Crystal-clear exterior glass polish every wash',
-      'Annual pass with automatic scheduling',
-    ],
-  },
 ];
 
 export const ADD_ONS: AddOn[] = [

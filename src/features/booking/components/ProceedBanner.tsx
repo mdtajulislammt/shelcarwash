@@ -1,4 +1,4 @@
-import { ArrowRight, CreditCard, Loader2 } from 'lucide-react';
+import { ArrowRight, Lock, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { formatDateString } from '@/lib/dates';
 import { formatCurrency, formatSlotLabel } from '@/lib/format';
@@ -25,14 +25,14 @@ export function ProceedBanner({
     <div className="p-5 rounded-2xl bg-gradient-to-r from-surface-4 via-surface-3 to-surface-4 border border-brand/30 flex flex-col sm:flex-row items-center justify-between gap-4">
       <div className="flex items-center space-x-3">
         <div className="p-3 rounded-xl bg-brand text-ink shrink-0">
-          <CreditCard className="w-6 h-6" />
+          <Lock className="w-6 h-6" />
         </div>
         <div>
           <div className="flex flex-wrap items-center gap-2 text-sm font-bold text-white">
             <span>Next Step: Secure Payment ({formatCurrency(totalPrice)})</span>
             {isRecurring && (
               <span className="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-gradient-to-r from-slate-200 via-zinc-300 to-slate-400 text-ink border border-white/80 capitalize">
-                Reoccurring Cleanings • {recurringFrequency}
+                Recurring Cleanings • {recurringFrequency}
               </span>
             )}
           </div>

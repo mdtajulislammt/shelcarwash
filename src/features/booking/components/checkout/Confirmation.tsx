@@ -1,9 +1,10 @@
-import { CalendarCheck, CheckCircle2, Info } from 'lucide-react';
+import { CalendarCheck, CheckCircle2 } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { formatDateString } from '@/lib/dates';
 import { formatCurrency, formatSlotLabel } from '@/lib/format';
 import type { Booking } from '@/types';
 import { CancellationPolicy } from '../CancellationPolicy';
+import { ManualPaymentInstructions } from './ManualPaymentInstructions';
 import { getPaymentMethodOption } from './paymentMethods';
 import { PaymentStatusBadge } from '../PaymentStatusBadge';
 
@@ -54,15 +55,13 @@ export function Confirmation({ booking, onDone }: { booking: Booking; onDone: ()
           </p>
         </div>
 
-        {!isPaid && method.handle && (
-          <div className="pt-2 border-t border-zinc-800/80 text-[11px] text-zinc-300 flex items-start space-x-2">
-            <Info className="w-4 h-4 text-brand shrink-0 mt-0.5" />
-            <p>
-              Send {formatCurrency(booking.totalPrice)} via {method.title} to{' '}
-              <strong className="text-brand font-mono">{method.handle}</strong> with memo{' '}
-              <strong className="font-mono text-white">{booking.id}</strong>.
-            </p>
-          </div>
+        {!isPaid && (
+          <ManualPaymentInstructions
+            option={method}
+            amount={booking.totalPrice}
+            bookingId={booking.id}
+            className="pt-2 border-t border-zinc-800/80"
+          />
         )}
       </div>
 

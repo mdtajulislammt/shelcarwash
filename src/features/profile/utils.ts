@@ -1,23 +1,16 @@
 import type { Customer } from '@/features/booking/schemas';
 import type { Profile } from './schemas';
 
-/**
- * Profile to save after a booking: contact details from the booking; the address only from
- * mobile bookings (a studio drop-off keeps the previously saved address).
- */
-export function profileFromCustomer(customer: Customer, previous: Profile | null): Profile {
-  const address =
-    customer.serviceType === 'mobile'
-      ? customer
-      : (previous ?? { streetAddress: '', city: '', state: 'CA', zipCode: '' });
+/** Profile to save after a booking: the booking's contact details and service address. */
+export function profileFromCustomer(customer: Customer): Profile {
   return {
     fullName: customer.fullName,
     email: customer.email,
     phone: customer.phone,
-    streetAddress: address.streetAddress,
-    city: address.city,
-    state: address.state || 'CA',
-    zipCode: address.zipCode,
+    streetAddress: customer.streetAddress,
+    city: customer.city,
+    state: customer.state || 'CA',
+    zipCode: customer.zipCode,
   };
 }
 
@@ -47,7 +40,6 @@ export function matchesProfile(customer: Customer, profile: Profile): boolean {
     same(customer.email, profile.email) &&
     same(customer.phone, profile.phone);
   if (!contact) return false;
-  if (customer.serviceType !== 'mobile') return true;
   return (
     !!profile.streetAddress &&
     same(customer.streetAddress, profile.streetAddress) &&

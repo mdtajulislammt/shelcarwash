@@ -2,12 +2,13 @@ import { useState } from 'react';
 import { CalendarCheck } from 'lucide-react';
 import { Spinner } from '@/components/ui/Spinner';
 import type { Booking } from '@/types';
-import { useBookings, useCancelBooking } from '../hooks/useBookings';
+import { useBookings, useCancelBooking, useRescheduleBooking } from '../hooks/useBookings';
 import { useLookupStore } from '../store/lookupStore';
 import { BookingDetailsPanel } from './BookingDetailsPanel';
 import { BookingList } from './BookingList';
 import { CancelBookingDialog } from './CancelBookingDialog';
 import { EmptyBookings } from './EmptyBookings';
+import { RescheduleBookingDialog } from './RescheduleBookingDialog';
 
 /** "My Bookings" — list on the left, booking details on the right (original dashboard layout). */
 export function MyBookings({ onStartNewBooking }: { onStartNewBooking: () => void }) {
@@ -15,8 +16,10 @@ export function MyBookings({ onStartNewBooking }: { onStartNewBooking: () => voi
   const clearLookup = useLookupStore((s) => s.clearLookup);
   const { data: bookings, isLoading, error } = useBookings(lookup);
   const cancel = useCancelBooking();
+  const reschedule = useRescheduleBooking();
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [toCancel, setToCancel] = useState<Booking | null>(null);
+  const [toReschedule, setToReschedule] = useState<Booking | null>(null);
 
   if (lookup && isLoading) {
     return (
@@ -45,6 +48,7 @@ export function MyBookings({ onStartNewBooking }: { onStartNewBooking: () => voi
             bookings={bookings}
             selectedId={selected.id}
             onSelect={(b) => setSelectedId(b.id)}
+            onReschedule={setToReschedule}
             onCancel={setToCancel}
             lookupLabel={lookup?.email ?? lookup?.phone ?? ''}
             onChangeLookup={clearLookup}
@@ -57,10 +61,33 @@ export function MyBookings({ onStartNewBooking }: { onStartNewBooking: () => voi
               <CalendarCheck className="w-5 h-5 text-lime-400" />
               <span>Booking Details</span>
             </h3>
-            <BookingDetailsPanel booking={selected} onCancel={() => setToCancel(selected)} />
+            <BookingDetailsPanel
+              booking={selected}
+              onReschedule={() => setToReschedule(selected)}
+              onCancel={() => setToCancel(selected)}
+            />
           </div>
         </div>
       </div>
+
+      <RescheduleBookingDialog
+        booking={toReschedule}
+        isPending={reschedule.isPending}
+        error={reschedule.error?.message ?? null}
+        onClose={() => {
+          reschedule.reset();
+          setToReschedule(null);
+        }}
+        onConfirm={(date, slotId) =>
+          toReschedule &&
+          reschedule.mutate(
+            { id: toReschedule.id, date, slotId },
+            {
+              onSuccess: () => setToReschedule(null),
+            },
+          )
+        }
+      />
 
       <CancelBookingDialog
         booking={toCancel}

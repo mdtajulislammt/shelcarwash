@@ -22,3 +22,15 @@ export function useCancelBooking() {
     },
   });
 }
+
+export function useRescheduleBooking() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, date, slotId }: { id: string; date: string; slotId: string }) =>
+      bookingService.reschedule(id, date, slotId),
+    onSettled: () => {
+      void queryClient.invalidateQueries({ queryKey: queryKeys.bookingsAll });
+      void queryClient.invalidateQueries({ queryKey: queryKeys.availabilityAll });
+    },
+  });
+}

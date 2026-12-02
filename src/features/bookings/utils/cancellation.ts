@@ -2,9 +2,29 @@ import { CANCELLATION_POLICY } from '@/config/site';
 import { hoursUntil } from '@/lib/dates';
 import type { Booking } from '@/types';
 
-export interface CancelEligibility {
+export interface BookingChangeEligibility {
   allowed: boolean;
   reason: string | null;
+}
+
+export type CancelEligibility = BookingChangeEligibility;
+
+function getChangeEligibility(
+  booking: Pick<Booking, 'date' | 'slotId' | 'status'>,
+  actionLabel: 'cancellation' | 'rescheduling',
+  now: Date = new Date(),
+): BookingChangeEligibility {
+  if (booking.status === 'cancelled') return { allowed: false, reason: 'Already cancelled' };
+  if (booking.status === 'completed' || booking.status === 'in_progress') {
+    return { allowed: false, reason: 'Service already started' };
+  }
+  if (hoursUntil(booking.date, booking.slotId, now) < CANCELLATION_POLICY.noticeHours) {
+    return {
+      allowed: false,
+      reason: `Online ${actionLabel} closes ${CANCELLATION_POLICY.noticeHours} hours before your appointment`,
+    };
+  }
+  return { allowed: true, reason: null };
 }
 
 /**
@@ -14,16 +34,16 @@ export interface CancelEligibility {
 export function getCancelEligibility(
   booking: Pick<Booking, 'date' | 'slotId' | 'status'>,
   now: Date = new Date(),
-): CancelEligibility {
-  if (booking.status === 'cancelled') return { allowed: false, reason: 'Already cancelled' };
-  if (booking.status === 'completed' || booking.status === 'in_progress') {
-    return { allowed: false, reason: 'Service already started' };
-  }
-  if (hoursUntil(booking.date, booking.slotId, now) < CANCELLATION_POLICY.freeCancellationHours) {
-    return {
-      allowed: false,
-      reason: `Online cancellation closes ${CANCELLATION_POLICY.freeCancellationHours} hours before your appointment`,
-    };
-  }
-  return { allowed: true, reason: null };
+): BookingChangeEligibility {
+  return getChangeEligibility(booking, 'cancellation', now);
+}
+
+/**
+ * Rescheduling follows the same 24h window before the appointment start (LA time).
+ */
+export function getRescheduleEligibility(
+  booking: Pick<Booking, 'date' | 'slotId' | 'status'>,
+  now: Date = new Date(),
+): BookingChangeEligibility {
+  return getChangeEligibility(booking, 'rescheduling', now);
 }

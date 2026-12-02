@@ -22,10 +22,12 @@ export type PackageCategory = (typeof PACKAGE_CATEGORIES)[number];
 export const RECURRING_FREQUENCIES = ['weekly', 'bi-weekly', 'monthly'] as const;
 export type RecurringFrequency = (typeof RECURRING_FREQUENCIES)[number];
 
-export const SERVICE_TYPES = ['mobile', 'studio'] as const;
+/** Mobile detailing only — kept in the payload so the API contract stays explicit. */
+export const SERVICE_TYPES = ['mobile'] as const;
 export type ServiceType = (typeof SERVICE_TYPES)[number];
 
-export const PAYMENT_METHODS = ['card', 'google_pay', 'zelle', 'venmo'] as const;
+/** apple_pay is instant (Stripe in the backend phase); venmo / zelle are manual transfers. */
+export const PAYMENT_METHODS = ['apple_pay', 'venmo', 'zelle'] as const;
 export type PaymentMethod = (typeof PAYMENT_METHODS)[number];
 
 export const PAYMENT_STATUSES = ['pending', 'paid', 'failed', 'refunded'] as const;

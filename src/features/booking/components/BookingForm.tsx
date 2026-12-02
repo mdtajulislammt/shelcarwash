@@ -12,7 +12,6 @@ import { isServiceableZip } from '../utils/serviceArea';
 import { CustomerForm } from './CustomerForm';
 import { ProceedBanner } from './ProceedBanner';
 import { Scheduler } from './Scheduler';
-import { ServiceLocation } from './ServiceLocation';
 import { VehicleSpecsFields, type FieldErrors } from './VehicleSpecsFields';
 
 interface BookingFormProps {
@@ -36,7 +35,7 @@ function focusFirstError() {
   });
 }
 
-/** "/book": schedule + location + vehicle + contact, validated with the shared zod schema. */
+/** "/book": schedule + vehicle + contact & service address, validated with the shared zod schema. */
 export function BookingForm({ onBack, onValid }: BookingFormProps) {
   const { totalPrice, totalDuration, isRecurring, recurringFrequency } = useBookingSelection();
   const customer = useBookingStore((s) => s.customer);
@@ -110,18 +109,16 @@ export function BookingForm({ onBack, onValid }: BookingFormProps) {
       focusFirstError();
       return;
     }
-    if (customer.serviceType === 'mobile') {
-      try {
-        const area = await serviceArea.mutateAsync(customer.zipCode);
-        if (!area.serviceable) {
-          setErrors({ zipCode: SERVICE_AREA_ERROR });
-          focusFirstError();
-          return;
-        }
-      } catch {
-        setErrors({ zipCode: 'Could not verify your ZIP code. Please try again.' });
+    try {
+      const area = await serviceArea.mutateAsync(customer.zipCode);
+      if (!area.serviceable) {
+        setErrors({ zipCode: SERVICE_AREA_ERROR });
+        focusFirstError();
         return;
       }
+    } catch {
+      setErrors({ zipCode: 'Could not verify your ZIP code. Please try again.' });
+      return;
     }
     onValid();
   };
@@ -157,7 +154,6 @@ export function BookingForm({ onBack, onValid }: BookingFormProps) {
 
         <form onSubmit={handleSubmit} noValidate className="space-y-8">
           <Scheduler totalDuration={totalDuration} slotError={slotId ? undefined : slotError} />
-          <ServiceLocation />
           <VehicleSpecsFields errors={errors} onChange={handleChange} />
           <CustomerForm
             errors={errors}

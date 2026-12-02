@@ -49,9 +49,9 @@ describe('mock booking service', () => {
     expect(JSON.parse(localStorage.getItem(STORAGE_KEYS.bookings)!)).toHaveLength(1);
   });
 
-  it('marks card bookings paid through the payment intent', async () => {
-    const b = await bookings.create(request({ paymentMethod: 'card' }));
-    const intent = await payments.createIntent({ bookingId: b.id, method: 'card' });
+  it('marks Apple Pay bookings paid through the payment intent', async () => {
+    const b = await bookings.create(request({ paymentMethod: 'apple_pay' }));
+    const intent = await payments.createIntent({ bookingId: b.id, method: 'apple_pay' });
     expect(intent.status).toBe('succeeded');
     const updated = await bookings.getById(b.id);
     expect(updated.paymentStatus).toBe('paid');
@@ -103,20 +103,61 @@ describe('mock booking service', () => {
     });
   });
 
-  it('keeps recurring only for maintenance packages', async () => {
+  it('supports recurring for any package', async () => {
     const b = await bookings.create(
       request({ isRecurring: true, recurringFrequency: 'weekly', slotId: '14:00' }),
     );
-    expect(b.isRecurring).toBe(false);
+    expect(b.isRecurring).toBe(true);
+    expect(b.recurringFrequency).toBe('weekly');
     const m = await bookings.create(
       request({
         serviceId: 'maintenance-clean',
         isRecurring: true,
-        recurringFrequency: 'weekly',
+        recurringFrequency: 'monthly',
         slotId: '08:00',
       }),
     );
     expect(m.isRecurring).toBe(true);
-    expect(m.recurringFrequency).toBe('weekly');
+    expect(m.recurringFrequency).toBe('monthly');
+  });
+
+  it('reschedules a booking, preserves id/price/payment, and prevents double booking', async () => {
+    const b1 = await bookings.create(
+      request({ date: '2026-11-25', slotId: '11:00', paymentMethod: 'apple_pay' }),
+    );
+    await payments.createIntent({ bookingId: b1.id, method: 'apple_pay' });
+    const paidBefore = await bookings.getById(b1.id);
+
+    const b2 = await bookings.create(request({ date: '2026-11-26', slotId: '14:00' }));
+
+    // Cannot move b1 into b2's occupied slot
+    await expect(bookings.reschedule(b1.id, '2026-11-26', '14:00')).rejects.toMatchObject({
+      status: 409,
+      code: 'SLOT_UNAVAILABLE',
+    });
+
+    // Moving b1 to an open slot preserves id, totalPrice, paymentStatus, and frees old slot
+    const moved = await bookings.reschedule(b1.id, '2026-11-26', '08:00');
+    expect(moved.id).toBe(paidBefore.id);
+    expect(moved.totalPrice).toBe(paidBefore.totalPrice);
+    expect(moved.paymentStatus).toBe('paid');
+    expect(moved.date).toBe('2026-11-26');
+    expect(moved.slotId).toBe('08:00');
+
+    const oldDaySlots = await availability.getAvailability('2026-11-25');
+    expect(oldDaySlots.find((s) => s.id === '11:00')?.available).toBe(true);
+
+    // Enforces 24h reschedule window
+    const soon = await bookings.create(request({ date: '2026-11-23', slotId: '08:00' }));
+    await expect(bookings.reschedule(soon.id, '2026-11-27', '08:00')).rejects.toMatchObject({
+      status: 409,
+      code: 'RESCHEDULE_WINDOW_CLOSED',
+    });
+
+    // Rejects unbookable target date
+    await expect(bookings.reschedule(b2.id, '2026-11-22', '08:00')).rejects.toMatchObject({
+      status: 422,
+      code: 'DATE_NOT_BOOKABLE',
+    });
   });
 });

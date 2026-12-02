@@ -21,8 +21,9 @@ describe('pricing', () => {
     ]);
   });
 
-  it('keeps the approved base prices', () => {
-    expect(PACKAGES.map((p) => p.basePrice)).toEqual([50, 120, 150, 200, 299, 599, 999]);
+  it('keeps the approved base prices and excludes yearly pass', () => {
+    expect(PACKAGES.map((p) => p.basePrice)).toEqual([50, 120, 150, 200, 299, 599]);
+    expect(PACKAGES.some((p) => p.id === 'yearly-maintenance-pass')).toBe(false);
     expect(ADD_ONS.map((a) => a.price)).toEqual([20, 20, 50, 50, 85]);
   });
 

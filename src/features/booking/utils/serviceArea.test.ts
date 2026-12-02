@@ -36,7 +36,7 @@ describe('service area ZIP check', () => {
     expect(checkServiceArea('90001')).toEqual({ zip: '90001', serviceable: false, city: null });
   });
 
-  it('blocks mobile bookings outside the area in the form schema', () => {
+  it('requires an in-area service address for every booking', () => {
     const base = {
       fullName: 'Jane',
       email: 'jane@example.com',
@@ -55,16 +55,10 @@ describe('service area ZIP check', () => {
     expect(bad.success).toBe(false);
     expect(bad.error?.issues.map((i) => i.path[0])).toEqual(['zipCode']);
     expect(customerSchema.safeParse({ ...base, zipCode: '94568' }).success).toBe(true);
-    // Studio drop-off does not need an address
-    expect(
-      customerSchema.safeParse({
-        ...base,
-        serviceType: 'studio',
-        zipCode: '',
-        city: '',
-        streetAddress: '',
-      }).success,
-    ).toBe(true);
+    // Mobile only: an empty address is never accepted
+    const empty = customerSchema.safeParse({ ...base, zipCode: '', city: '', streetAddress: '' });
+    expect(empty.error?.issues.map((i) => i.path[0])).toEqual(['streetAddress', 'city', 'zipCode']);
+    expect(customerSchema.safeParse({ ...base, serviceType: 'studio' }).success).toBe(false);
   });
 });
 

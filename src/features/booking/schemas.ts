@@ -17,7 +17,7 @@ import { isServiceableZip } from './utils/serviceArea';
  * services and the HTTP services (response validation). Mirrors docs/API_CONTRACT.md.
  */
 
-/** Mobile service address rules (shared by bookings and the saved profile). */
+/** Service address rules (every booking is mobile; shared with the saved profile). */
 export function addServiceAddressIssues(
   a: { streetAddress: string; city: string; state: string; zipCode: string },
   ctx: z.RefinementCtx,
@@ -67,9 +67,7 @@ export const customerSchema = z
     licensePlate: z.string().trim().min(1, 'License plate is required'),
     specialNotes: z.string().trim().optional(),
   })
-  .superRefine((c, ctx) => {
-    if (c.serviceType === 'mobile') addServiceAddressIssues(c, ctx);
-  });
+  .superRefine(addServiceAddressIssues);
 
 export type Customer = z.infer<typeof customerSchema>;
 export type CustomerField = keyof Customer;
@@ -87,6 +85,13 @@ export const createBookingRequestSchema = z.object({
 });
 
 export type CreateBookingRequest = z.infer<typeof createBookingRequestSchema>;
+
+export const rescheduleBookingRequestSchema = z.object({
+  date: isoDate,
+  slotId: z.enum(slotIds),
+});
+
+export type RescheduleBookingRequest = z.infer<typeof rescheduleBookingRequestSchema>;
 
 export const bookingSchema = z.object({
   id: z.string(),
@@ -120,7 +125,7 @@ export type Booking = z.infer<typeof bookingSchema>;
 
 export const createPaymentIntentRequestSchema = z.object({
   bookingId: z.string(),
-  method: z.enum(['card', 'google_pay']),
+  method: z.enum(['apple_pay']),
 });
 
 export type CreatePaymentIntentRequest = z.infer<typeof createPaymentIntentRequestSchema>;

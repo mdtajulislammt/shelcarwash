@@ -25,7 +25,6 @@ describe('schedule', () => {
         event({ id: 'old', date: '2026-11-01' }),
       ],
       '2026-11-22',
-      'Studio',
     );
     expect(items.map((i) => i.sourceId)).toEqual(['A', 'B']);
     expect(items[0].timeLabel).toBe('9:30 AM–10:30 AM');

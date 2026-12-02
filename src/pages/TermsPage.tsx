@@ -1,5 +1,11 @@
 import { LegalPage } from '@/components/layout/LegalPage';
-import { CANCELLATION_POLICY, SERVICE_AREA_CITIES, SITE } from '@/config/site';
+import {
+  CANCELLATION_POLICY,
+  CONDITION_NOTE,
+  PAYMENT_HANDLES,
+  SERVICE_AREA_CITIES,
+  SITE,
+} from '@/config/site';
 
 export function TermsPage() {
   return (
@@ -15,28 +21,34 @@ export function TermsPage() {
       <section>
         <h2>Prepayment</h2>
         <p>
-          Every service is prepaid. Card and Google Pay bookings are confirmed immediately. Zelle
-          and Venmo bookings are held as <strong>Pending payment</strong> until we receive the
-          transfer.
+          Every service is prepaid. Apple Pay bookings are confirmed immediately. Venmo and Zelle
+          bookings are held as <strong>Pending payment</strong> until we receive the transfer —
+          Venmo <strong>{PAYMENT_HANDLES.venmo.handle}</strong>, Zelle{' '}
+          <strong>{PAYMENT_HANDLES.zelle.handle}</strong> ({PAYMENT_HANDLES.zelle.recipient}), with
+          your booking ID as the memo.
         </p>
       </section>
       <section>
-        <h2>Cancellation & satisfaction</h2>
-        <p>{CANCELLATION_POLICY.text}</p>
+        <h2>Cancellation, rescheduling & satisfaction</h2>
+        <p>
+          You can cancel or reschedule online from My Bookings up to{' '}
+          {CANCELLATION_POLICY.noticeHours} hours before your appointment start time (Pacific Time).
+          A rescheduled booking keeps its booking ID, price and payment.{' '}
+          {CANCELLATION_POLICY.refund}
+        </p>
       </section>
       <section>
         <h2>Pricing</h2>
         <p>
-          Package prices adjust by vehicle category. Add-ons are priced individually. Vehicles in
-          unusually heavy condition may require an updated quote, which we will always confirm with
-          you before starting.
+          Package prices adjust by vehicle category. Add-ons are priced individually.{' '}
+          {CONDITION_NOTE}
         </p>
       </section>
       <section>
         <h2>Access & vehicle condition</h2>
         <p>
-          Please provide access to the vehicle and, for mobile service, a safe place to work. We are
-          not responsible for pre-existing damage or personal items left in the vehicle.
+          Please provide access to the vehicle and a safe place to work at the service address. We
+          are not responsible for pre-existing damage or personal items left in the vehicle.
         </p>
       </section>
       <section>

@@ -1,4 +1,5 @@
-import { Check, Plus } from 'lucide-react';
+import { Check, Info, Plus } from 'lucide-react';
+import { CONDITION_NOTE } from '@/config/site';
 import { formatCurrency } from '@/lib/format';
 import { useBookingStore } from '../store/bookingStore';
 import { useCatalog } from '../hooks/useCatalog';
@@ -20,7 +21,7 @@ export function AddOns() {
         subtitle="Customize your appointment with specialized restoration add-ons"
       />
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
         {sorted.map((addon) => {
           const isAdded = addonIds.includes(addon.id);
           return (
@@ -67,6 +68,11 @@ export function AddOns() {
             </div>
           );
         })}
+      </div>
+
+      <div className="p-3.5 rounded-xl bg-surface-3 border border-card-border text-xs text-muted flex items-start gap-2.5">
+        <Info className="w-4 h-4 text-brand shrink-0 mt-0.5" />
+        <p>{CONDITION_NOTE}</p>
       </div>
     </div>
   );

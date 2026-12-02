@@ -5,12 +5,23 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { CATALOG } from '@/data/services';
 import { useBookingStore } from '../store/bookingStore';
 import { BookingSummaryBar } from './BookingSummaryBar';
+import { ServiceSelector } from './ServiceSelector';
 
 function renderBar(onContinue = vi.fn()) {
   const client = new QueryClient();
   render(
     <QueryClientProvider client={client}>
       <BookingSummaryBar onContinue={onContinue} />
+    </QueryClientProvider>,
+  );
+  return onContinue;
+}
+
+function renderSelector(onContinue = vi.fn()) {
+  const client = new QueryClient();
+  render(
+    <QueryClientProvider client={client}>
+      <ServiceSelector onContinue={onContinue} />
     </QueryClientProvider>,
   );
   return onContinue;
@@ -51,10 +62,10 @@ describe('BookingSummaryBar', () => {
     expect(onContinue).not.toHaveBeenCalled();
   });
 
-  it('offers Weekly / Bi-Weekly / Monthly for maintenance packages only', async () => {
+  it('offers Weekly / Bi-Weekly / Monthly for all packages', async () => {
     const user = userEvent.setup();
-    useBookingStore.setState({ packageId: 'maintenance-clean' });
-    const onContinue = renderBar();
+    useBookingStore.setState({ packageId: 'executive-full-detail' });
+    const onContinue = renderSelector();
 
     await user.click(screen.getByRole('button', { name: 'Monthly' }));
     expect(useBookingStore.getState()).toMatchObject({
@@ -62,12 +73,13 @@ describe('BookingSummaryBar', () => {
       recurringFrequency: 'monthly',
     });
     expect(screen.getByRole('button', { name: 'Monthly' })).toHaveAttribute('aria-pressed', 'true');
-    expect(screen.getByRole('switch', { name: 'Reoccurring Cleanings' })).toBeChecked();
+    expect(screen.getByRole('switch', { name: 'Recurring Cleanings' })).toBeChecked();
+    expect(screen.getByTestId('summary-details')).toHaveTextContent('Recurring (Monthly)');
 
     await user.click(screen.getByRole('button', { name: /schedule appointment/i }));
     expect(onContinue).toHaveBeenCalledOnce();
 
-    act(() => useBookingStore.getState().selectPackage('executive-full-detail'));
-    expect(screen.queryByRole('switch')).toBeNull();
+    act(() => useBookingStore.getState().selectPackage('maintenance-clean'));
+    expect(screen.getByRole('switch', { name: 'Recurring Cleanings' })).toBeChecked();
   });
 });

@@ -3,29 +3,34 @@ import { useBookingStore } from '../store/bookingStore';
 import { FREQUENCY_OPTIONS, useBookingSelection } from '../hooks/useBookingSelection';
 import { SELECT_CARD } from './selectableStyles';
 
-/** "Reoccurring Cleanings" switch + Weekly / Bi-Weekly / Monthly selector (maintenance packages). */
+/** "Recurring Cleanings" switch + Weekly / Bi-Weekly / Monthly selector. */
 export function Recurring() {
   const { isRecurring, recurringFrequency, frequencyLabel } = useBookingSelection();
   const toggleRecurring = useBookingStore((s) => s.toggleRecurring);
   const setRecurringFrequency = useBookingStore((s) => s.setRecurringFrequency);
 
   return (
-    <div className="px-3 py-2.5 rounded-xl border border-card-border bg-surface-4/60 flex flex-col items-stretch gap-2">
-      <div className="flex items-center justify-between gap-3">
-        <div className="flex items-center gap-2">
-          <RefreshCw
-            className={`w-4 h-4 transition-transform duration-500 ${
-              isRecurring ? 'text-brand rotate-180' : 'text-muted'
-            }`}
-          />
+    <section
+      aria-label="Recurring cleanings"
+      className="p-4 sm:p-5 rounded-card border border-zinc-800 bg-surface-2 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+    >
+      <div className="flex items-center justify-between sm:justify-start gap-3">
+        <div className="flex items-center gap-2.5">
+          <div className="p-2 rounded-xl bg-brand text-ink shrink-0">
+            <RefreshCw
+              className={`w-4 h-4 transition-transform duration-500 ${
+                isRecurring ? 'rotate-180' : ''
+              }`}
+            />
+          </div>
           <div className="text-left">
-            <span id="recurring-label" className="text-xs font-extrabold text-white block">
-              Reoccurring Cleanings
+            <span id="recurring-label" className="text-sm font-extrabold text-white block">
+              Recurring Cleanings
             </span>
             <span
-              className={`text-[11px] font-semibold block leading-tight ${isRecurring ? 'text-brand' : 'text-muted'}`}
+              className={`text-xs font-semibold block leading-tight ${isRecurring ? 'text-brand' : 'text-zinc-300'}`}
             >
-              {isRecurring ? `${frequencyLabel} schedule ON` : 'One-time clean'}
+              {isRecurring ? `${frequencyLabel} schedule ON` : 'Optional — or keep as one-time'}
             </span>
           </div>
         </div>
@@ -48,19 +53,23 @@ export function Recurring() {
         </button>
       </div>
 
-      <div className="grid grid-cols-3 gap-1.5" role="group" aria-label="Cleaning frequency">
+      <div
+        className="grid grid-cols-3 gap-2 sm:w-72 shrink-0"
+        role="group"
+        aria-label="Cleaning frequency"
+      >
         {FREQUENCY_OPTIONS.map((opt) => (
           <button
             key={opt.id}
             type="button"
             aria-pressed={isRecurring && recurringFrequency === opt.id}
             onClick={() => setRecurringFrequency(opt.id)}
-            className={`${SELECT_CARD} shadow-none! min-h-9 px-2.5 py-1.5 text-xs font-bold whitespace-nowrap cursor-pointer`}
+            className={`${SELECT_CARD} shadow-none! min-h-10 px-2.5 py-2 text-xs font-bold whitespace-nowrap cursor-pointer`}
           >
             {opt.label}
           </button>
         ))}
       </div>
-    </div>
+    </section>
   );
 }

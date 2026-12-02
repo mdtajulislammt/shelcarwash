@@ -22,7 +22,6 @@ interface CustomerFormProps {
 
 function SavedContactSummary({ onEdit }: { onEdit: () => void }) {
   const c = useBookingStore((s) => s.customer);
-  const isMobile = c.serviceType === 'mobile';
   return (
     <div className="p-4 rounded-card bg-surface-4 border border-card-border flex flex-col sm:flex-row sm:items-start justify-between gap-3">
       <div className="min-w-0 space-y-1.5">
@@ -40,14 +39,12 @@ function SavedContactSummary({ onEdit }: { onEdit: () => void }) {
             <Phone className="w-3.5 h-3.5 shrink-0" />
             {c.phone}
           </li>
-          {isMobile && (
-            <li className="flex items-center gap-1.5 min-w-0">
-              <MapPin className="w-3.5 h-3.5 shrink-0" />
-              <span className="truncate">
-                {c.streetAddress}, {c.city}, {c.state} {c.zipCode}
-              </span>
-            </li>
-          )}
+          <li className="flex items-center gap-1.5 min-w-0">
+            <MapPin className="w-3.5 h-3.5 shrink-0" />
+            <span className="truncate">
+              {c.streetAddress}, {c.city}, {c.state} {c.zipCode}
+            </span>
+          </li>
         </ul>
       </div>
       <button
@@ -72,13 +69,12 @@ export function CustomerForm({
   onEditSavedProfile,
 }: CustomerFormProps) {
   const c = useBookingStore((s) => s.customer);
-  const isMobile = c.serviceType === 'mobile';
 
   return (
     <div className="space-y-4 border-t border-zinc-800 pt-6">
       <h3 className="text-base font-bold text-white flex items-center space-x-2">
         <User className="w-4 h-4 text-brand" />
-        <span>4. Customer Contact</span>
+        <span>3. Customer Contact</span>
       </h3>
 
       {usingSavedProfile ? (
@@ -121,56 +117,52 @@ export function CustomerForm({
               error={errors.phone}
               onChange={(e) => onChange('phone', e.target.value)}
             />
-            {isMobile && (
-              <AddressAutocompleteInput
-                label="Street Address (Mobile Location) *"
-                name="streetAddress"
-                placeholder="Start typing your address"
-                icon={<MapPin className={ICON} />}
-                value={c.streetAddress}
-                error={errors.streetAddress}
-                onChange={(v) => onChange('streetAddress', v)}
-                onSelectAddress={onSelectAddress}
-              />
-            )}
+            <AddressAutocompleteInput
+              label="Street Address (Mobile Location) *"
+              name="streetAddress"
+              placeholder="Start typing your address"
+              icon={<MapPin className={ICON} />}
+              value={c.streetAddress}
+              error={errors.streetAddress}
+              onChange={(v) => onChange('streetAddress', v)}
+              onSelectAddress={onSelectAddress}
+            />
           </div>
 
-          {isMobile && (
-            <div className="grid grid-cols-[1fr_4.5rem] sm:grid-cols-[1fr_5rem_1fr] gap-4">
-              <Select
-                label="City *"
-                name="city"
-                autoComplete="address-level2"
-                placeholder="Select your city"
-                options={SERVICE_AREA_CITIES}
-                value={c.city}
-                error={errors.city}
-                onChange={(e) => onChange('city', e.target.value)}
-              />
-              <Input
-                label="State *"
-                name="state"
-                autoComplete="address-level1"
-                maxLength={2}
-                value={c.state}
-                error={errors.state}
-                onChange={(e) => onChange('state', e.target.value.toUpperCase())}
-              />
-              <Input
-                label="ZIP Code *"
-                name="zipCode"
-                inputMode="numeric"
-                autoComplete="postal-code"
-                maxLength={5}
-                placeholder="e.g. 94568"
-                className="col-span-2 sm:col-span-1"
-                value={c.zipCode}
-                error={errors.zipCode}
-                onChange={(e) => onChange('zipCode', e.target.value.replace(/\D/g, ''))}
-                onBlur={onZipBlur}
-              />
-            </div>
-          )}
+          <div className="grid grid-cols-[1fr_4.5rem] sm:grid-cols-[1fr_5rem_1fr] gap-4">
+            <Select
+              label="City *"
+              name="city"
+              autoComplete="address-level2"
+              placeholder="Select your city"
+              options={SERVICE_AREA_CITIES}
+              value={c.city}
+              error={errors.city}
+              onChange={(e) => onChange('city', e.target.value)}
+            />
+            <Input
+              label="State *"
+              name="state"
+              autoComplete="address-level1"
+              maxLength={2}
+              value={c.state}
+              error={errors.state}
+              onChange={(e) => onChange('state', e.target.value.toUpperCase())}
+            />
+            <Input
+              label="ZIP Code *"
+              name="zipCode"
+              inputMode="numeric"
+              autoComplete="postal-code"
+              maxLength={5}
+              placeholder="e.g. 94568"
+              className="col-span-2 sm:col-span-1"
+              value={c.zipCode}
+              error={errors.zipCode}
+              onChange={(e) => onChange('zipCode', e.target.value.replace(/\D/g, ''))}
+              onBlur={onZipBlur}
+            />
+          </div>
         </>
       )}
     </div>

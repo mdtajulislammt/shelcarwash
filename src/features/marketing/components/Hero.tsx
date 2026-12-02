@@ -32,7 +32,7 @@ export function Hero({ onStartBooking, onExploreServices }: HeroProps) {
           <div className="inline-flex flex-wrap items-center justify-center gap-2">
             <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-brand/10 border border-brand/30 text-brand text-xs font-semibold">
               <Sparkles className="w-3.5 h-3.5" />
-              <span>Mobile Detailing & Studio Services</span>
+              <span>Mobile Detailing — We Come to You</span>
             </div>
             <div className="inline-flex items-center space-x-1.5 px-3.5 py-1.5 rounded-full bg-zinc-900 border border-zinc-800 text-zinc-300 text-xs font-medium">
               <div className="flex items-center space-x-0.5">
@@ -116,7 +116,7 @@ export function Hero({ onStartBooking, onExploreServices }: HeroProps) {
 
             <button
               onClick={onExploreServices}
-              className="w-full sm:w-auto px-6 py-4 rounded-xl bg-card hover:bg-card-hover border border-zinc-600 text-white font-semibold text-base transition-all duration-200 flex items-center justify-center space-x-2"
+              className="w-full sm:w-auto px-6 py-4 rounded-xl bg-card hover:bg-card-hover border border-card-border text-white font-semibold text-base transition-all duration-200 flex items-center justify-center space-x-2"
             >
               <span>Explore Packages</span>
             </button>
@@ -126,7 +126,7 @@ export function Hero({ onStartBooking, onExploreServices }: HeroProps) {
           <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs text-zinc-400 pt-2">
             <div className="flex items-center space-x-1.5">
               <CheckCircle2 className="w-4 h-4 text-brand" />
-              <span>100% mobile(We come to you)</span>
+              <span>100% Mobile (We come to you)</span>
             </div>
             <div className="flex items-center space-x-1.5">
               <ShieldCheck className="w-4 h-4 text-lime-400" />

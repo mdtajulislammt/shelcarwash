@@ -9,10 +9,10 @@
   --color-brand-2: #d9d50f;
   --color-accent-red: #f15543;
   --color-ink: #20201f;
-  --color-muted: #e5e5e5;
-  --color-card: #4b4b4b;
-  --color-card-hover: #555555;
-  --color-card-border: rgb(255 255 255 / 0.08);
+  --color-muted: #f4f4f5;
+  --color-card: #6b6b6b;
+  --color-card-hover: #757575;
+  --color-card-border: rgb(255 255 255 / 0.14);
 
   /* Page + dark surfaces (page background stays black). */
   --color-page: #050505;

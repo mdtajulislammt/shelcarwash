@@ -56,15 +56,14 @@ export function MyAccount({ onBook }: { onBook: () => void }) {
   }
 
   const lastCustomer = bookings[0]?.customer;
-  const lastMobile = bookings.find((b) => b.customer.serviceType === 'mobile')?.customer;
   const initialProfile: Profile = savedProfile ?? {
     fullName: profile.fullName,
     email: profile.email,
     phone: profile.phone,
-    streetAddress: lastMobile?.streetAddress ?? '',
-    city: lastMobile?.city ?? '',
-    state: lastMobile?.state ?? 'CA',
-    zipCode: lastMobile?.zipCode ?? '',
+    streetAddress: lastCustomer?.streetAddress ?? '',
+    city: lastCustomer?.city ?? '',
+    state: lastCustomer?.state ?? 'CA',
+    zipCode: lastCustomer?.zipCode ?? '',
   };
 
   return (

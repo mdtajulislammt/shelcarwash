@@ -1,22 +1,26 @@
-import { Award, CalendarCheck, Info } from 'lucide-react';
+import { Award, CalendarCheck, CalendarClock } from 'lucide-react';
 import { CancellationPolicy } from '@/features/booking/components/CancellationPolicy';
 import { PaymentStatusBadge } from '@/features/booking/components/PaymentStatusBadge';
+import { ManualPaymentInstructions } from '@/features/booking/components/checkout/ManualPaymentInstructions';
 import { getPaymentMethodOption } from '@/features/booking/components/checkout/paymentMethods';
 import { formatDateString } from '@/lib/dates';
 import { formatCurrency, formatSlotLabel } from '@/lib/format';
 import type { Booking } from '@/types';
-import { getCancelEligibility } from '../utils/cancellation';
+import { getCancelEligibility, getRescheduleEligibility } from '../utils/cancellation';
 
 export function BookingDetailsPanel({
   booking,
+  onReschedule,
   onCancel,
 }: {
   booking: Booking;
+  onReschedule: () => void;
   onCancel: () => void;
 }) {
   const c = booking.customer;
   const method = getPaymentMethodOption(booking.paymentMethod);
-  const eligibility = getCancelEligibility(booking);
+  const cancelEligibility = getCancelEligibility(booking);
+  const rescheduleEligibility = getRescheduleEligibility(booking);
   const isCancelled = booking.status === 'cancelled';
 
   return (
@@ -75,23 +79,19 @@ export function BookingDetailsPanel({
           <div className="flex justify-between gap-3">
             <span className="text-zinc-400 shrink-0">Service Location:</span>
             <span className="font-semibold text-zinc-200 truncate max-w-[180px]">
-              {c.serviceType === 'mobile'
-                ? `${c.streetAddress}, ${c.city}`
-                : 'Constant Clean Studio'}
+              {c.streetAddress}, {c.city}
             </span>
           </div>
         </div>
       </div>
 
-      {booking.paymentStatus === 'pending' && method.handle && !isCancelled && (
-        <div className="p-3 rounded-xl bg-page border border-brand/30 text-[11px] text-zinc-300 flex items-start space-x-2">
-          <Info className="w-4 h-4 text-brand shrink-0 mt-0.5" />
-          <p>
-            Send {formatCurrency(booking.totalPrice)} via {method.title} to{' '}
-            <strong className="text-brand font-mono">{method.handle}</strong> with memo{' '}
-            <strong className="font-mono text-white">{booking.id}</strong>.
-          </p>
-        </div>
+      {booking.paymentStatus === 'pending' && !isCancelled && (
+        <ManualPaymentInstructions
+          option={method}
+          amount={booking.totalPrice}
+          bookingId={booking.id}
+          className="p-3 rounded-xl bg-page border border-brand/30"
+        />
       )}
 
       <div className="p-4 rounded-2xl bg-white text-ink text-center space-y-2">
@@ -107,15 +107,32 @@ export function BookingDetailsPanel({
       <div className="space-y-2">
         <CancellationPolicy />
         {!isCancelled && (
-          <button
-            type="button"
-            onClick={onCancel}
-            disabled={!eligibility.allowed}
-            className="w-full py-2.5 min-h-11 rounded-xl bg-card hover:bg-card-hover text-white font-semibold text-xs flex items-center justify-center space-x-2 border border-zinc-600 transition-all disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-card"
-          >
-            <CalendarCheck className="w-4 h-4 text-lime-400" />
-            <span>{eligibility.allowed ? 'Cancel Appointment' : eligibility.reason}</span>
-          </button>
+          <div className="space-y-2">
+            <button
+              type="button"
+              onClick={onReschedule}
+              disabled={!rescheduleEligibility.allowed}
+              className="w-full py-2.5 min-h-11 rounded-xl bg-brand hover:bg-brand-2 text-ink font-extrabold text-xs flex items-center justify-center space-x-2 transition-all disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-brand"
+            >
+              <CalendarClock className="w-4 h-4" />
+              <span>
+                {rescheduleEligibility.allowed
+                  ? 'Reschedule Appointment'
+                  : rescheduleEligibility.reason}
+              </span>
+            </button>
+            <button
+              type="button"
+              onClick={onCancel}
+              disabled={!cancelEligibility.allowed}
+              className="w-full py-2.5 min-h-11 rounded-xl bg-card hover:bg-card-hover text-white font-semibold text-xs flex items-center justify-center space-x-2 border border-card-border transition-all disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-card"
+            >
+              <CalendarCheck className="w-4 h-4 text-lime-300" />
+              <span>
+                {cancelEligibility.allowed ? 'Cancel Appointment' : cancelEligibility.reason}
+              </span>
+            </button>
+          </div>
         )}
       </div>
     </div>

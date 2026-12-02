@@ -26,15 +26,13 @@ export function useBookingSelection() {
     const selectedPackage = catalog.packages.find((p) => p.id === packageId) ?? catalog.packages[0];
     const selectedAddOns = catalog.addOns.filter((a) => addonIds.includes(a.id));
     const multiplier = getVehicleMultiplier(catalog.vehicles, vehicle);
-    const isMaintenancePlan = selectedPackage.category === 'maintenance';
-    const isRecurring = isMaintenancePlan && isRecurringRaw;
+    const isRecurring = isRecurringRaw;
     return {
       catalog,
       vehicle,
       multiplier,
       selectedPackage,
       selectedAddOns,
-      isMaintenancePlan,
       isRecurring,
       recurringFrequency,
       frequencyLabel:

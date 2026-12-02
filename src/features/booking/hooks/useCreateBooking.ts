@@ -6,10 +6,9 @@ import { bookingService, paymentService, profileService } from '@/services';
 import type { Booking, CreateBookingRequest } from '@/types';
 
 /**
- * Creates the booking, then — for card / Google Pay — creates a payment intent.
- * Demo: the mock intent succeeds instantly. Backend phase: confirm the Stripe
- * client secret here with Stripe.js before re-fetching the booking.
- * Zelle / Venmo bookings stay `paymentStatus: "pending"`.
+ * Creates the booking, then — for Apple Pay — creates a payment intent.
+ * Demo: the mock intent succeeds instantly.
+ * Venmo / Zelle bookings stay `paymentStatus: "pending"` until staff confirm the transfer.
  * Afterwards the contact details are saved as the customer profile for the next booking.
  */
 export function useCreateBooking() {
@@ -18,8 +17,7 @@ export function useCreateBooking() {
 
   const saveProfileFrom = async (booking: Booking) => {
     try {
-      const previous = await profileService.get();
-      await profileService.save(profileFromCustomer(booking.customer, previous));
+      await profileService.save(profileFromCustomer(booking.customer));
     } catch {
       // Non-fatal: the booking is done; the profile just isn't pre-filled next time.
     } finally {
@@ -30,8 +28,11 @@ export function useCreateBooking() {
   return useMutation({
     mutationFn: async (request: CreateBookingRequest): Promise<Booking> => {
       const booking = await bookingService.create(request);
-      if (request.paymentMethod === 'card' || request.paymentMethod === 'google_pay') {
-        await paymentService.createIntent({ bookingId: booking.id, method: request.paymentMethod });
+      if (request.paymentMethod === 'apple_pay') {
+        // TODO(stripe): Apple Pay via Stripe Express Checkout / Payment Request. Load Stripe.js
+        // with env.stripePublishableKey, show the Apple Pay sheet for the intent amount and
+        // confirm its clientSecret; the backend marks the booking paid from the Stripe webhook.
+        await paymentService.createIntent({ bookingId: booking.id, method: 'apple_pay' });
         return bookingService.getById(booking.id);
       }
       return booking;

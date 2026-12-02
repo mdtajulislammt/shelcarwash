@@ -6,18 +6,20 @@ interface BookingListProps {
   bookings: Booking[];
   selectedId: string | null;
   onSelect: (booking: Booking) => void;
+  onReschedule: (booking: Booking) => void;
   onCancel: (booking: Booking) => void;
   lookupLabel: string;
   onChangeLookup: () => void;
 }
 
-const TAB_ACTIVE = 'bg-card-hover text-white font-extrabold border border-zinc-400 shadow-sm';
-const TAB_IDLE = 'text-zinc-300 hover:text-white';
+const TAB_ACTIVE = 'bg-card-hover text-white font-extrabold border border-zinc-300 shadow-sm';
+const TAB_IDLE = 'text-muted hover:text-white';
 
 export function BookingList({
   bookings,
   selectedId,
   onSelect,
+  onReschedule,
   onCancel,
   lookupLabel,
   onChangeLookup,
@@ -76,6 +78,7 @@ export function BookingList({
             booking={bk}
             isSelected={selectedId === bk.id}
             onSelect={() => onSelect(bk)}
+            onReschedule={() => onReschedule(bk)}
             onCancel={() => onCancel(bk)}
           />
         ))}

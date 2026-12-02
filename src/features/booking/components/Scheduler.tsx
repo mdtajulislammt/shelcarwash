@@ -70,7 +70,7 @@ export function Scheduler({
         <span className="text-xs font-semibold text-zinc-300 block">
           Select Time Slot ({totalDuration} mins estimated):
         </span>
-        <div className="grid grid-cols-3 gap-3" aria-busy={isFetching}>
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5" aria-busy={isFetching}>
           {displaySlots.map((slot) => {
             const isSelected = slotId === slot.id && slot.available;
             return (

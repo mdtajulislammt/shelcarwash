@@ -22,7 +22,8 @@ src/
       store/               bookingStore (zustand) — flow state shared by "/" and "/book"
       utils/               pricing.ts, serviceArea.ts (+ tests)
       schemas.ts           zod schemas = form validation = API contract types
-    bookings/   "My Bookings": list, details, cancel (useBookings, useCancelBooking, lookupStore)
+    bookings/   "My Bookings": list, details, reschedule, cancel (useBookings, useRescheduleBooking,
+                useCancelBooking, lookupStore)
     account/    "My Account" (/account): profile header, appointment calendar, service-location
                 map, upcoming appointments, verified address. Derived from the customer's bookings
                 + saved profile (useAccount). Settings modal (profile fields + notifications),
@@ -41,7 +42,7 @@ src/
     marketing/  Hero
   components/
     layout/     AppLayout, Navbar, MobileDock, Footer, Container, LegalPage
-    ui/         Button, Card, Badge, Input, Select, Modal, Toast, Spinner,
+    ui/         Button, Card, Badge, Input, Select, Modal, Spinner,
                 AddressAutocompleteInput (Google Places)
   config/       site.ts (business config), env.ts (validated import.meta.env)
   data/         services.ts (catalog), gallery.ts
@@ -75,22 +76,22 @@ Component ──► hook (TanStack Query) ──► service interface ──► 
 
 ### Booking flow
 
-1. `/` — VehicleSelector, PackageSelector, AddOns, Recurring (maintenance packages only) write to
+1. `/` — VehicleSelector, PackageSelector, AddOns, Recurring (all packages) write to
    `bookingStore`. `useBookingSelection` derives price (`pricing.ts`) and duration.
 2. `/book` — Scheduler (dates: tomorrow + 13 days in LA; 3 slots from `useAvailability`),
-   ServiceLocation, VehicleSpecsFields, CustomerForm. Submit validates with `customerSchema`,
+   VehicleSpecsFields, CustomerForm. Submit validates with `customerSchema`,
    double-checks the ZIP via `useServiceAreaCheck`, then opens the checkout modal.
-3. Checkout — Review (summary + cancellation policy) → Payment (card / Google Pay / Zelle / Venmo)
-   → `useCreateBooking`: `POST /bookings`, then for card/Google Pay `POST /payments/intent`.
-   Zelle/Venmo stay "Pending payment".
+3. Checkout — Review (summary + condition note + cancellation policy) → Payment (Apple Pay / Venmo / Zelle)
+   → `useCreateBooking`: `POST /bookings`, then for Apple Pay `POST /payments/intent`.
+   Venmo/Zelle stay "Pending payment".
 4. Confirmation → `/bookings`. The customer's email/phone is remembered (`lookupStore`) so
    My Bookings can query `GET /bookings?email=`.
 
 ### Theme
 
-`src/styles/index.css` defines the brand tokens (Tailwind v4 `@theme`): `card` #4B4B4B,
-`card-hover` #555555, `brand` #F4F015, `brand-2` #D9D50F, `accent-red` #F15543, `ink` #20201F,
-`muted` #E5E5E5, plus dark `page` / `surface-*` backgrounds. Components use token classes only.
+`src/styles/index.css` defines the brand tokens (Tailwind v4 `@theme`): `card` #6B6B6B,
+`card-hover` #757575, `brand` #F4F015, `brand-2` #D9D50F, `accent-red` #F15543, `ink` #20201F,
+`muted` #F4F4F5, plus dark `page` / `surface-*` backgrounds. Components use token classes only.
 `.select-card` styles every selectable card (gray card, 12px radius, card shadow) and switches to
 the yellow gradient with ink text when `aria-checked`/`aria-pressed` is true; children use
 `text-card-fg`, `text-card-muted`, `text-card-accent`, `bg-card-chip` so they flip with it. Focus
@@ -98,9 +99,10 @@ ring = brand yellow (`:focus-visible`). Active nav item = 2px `accent-red` under
 
 ### Summary bar
 
-`BookingSummaryBar` is `position: sticky; bottom: 6rem` inside the services section, so it stays
-visible while choosing vehicle, package and add-ons and comes to rest after the last step (never
-over the footer). The layout root uses `overflow-x: clip` (not `hidden`) so sticky keeps working.
+`BookingSummaryBar` sits in a dedicated narrow sticky side column (`lg:sticky lg:top-24`) on
+desktop so it never overlaps the service cards, and collapses into a slim sticky bottom bar
+(`sticky bottom-20`, price + Continue) on mobile/tablet while `Recurring` remains inline in the
+flow. The layout root uses `overflow-x: clip` (not `hidden`) so sticky keeps working.
 
 ### Address autocomplete
 
@@ -118,7 +120,7 @@ error or an API error → it stays a plain input.
 | LA time zone, date window, DST-safe conversions | `lib/dates.ts`                                           |
 | Slots, service area, policy, payment handles    | `config/site.ts`                                         |
 | ZIP / city validation                           | `features/booking/utils/serviceArea.ts`, `schemas.ts`    |
-| 24h cancellation                                | `features/bookings/utils/cancellation.ts` (UI) + backend |
+| 24h cancellation & reschedule                   | `features/bookings/utils/cancellation.ts` (UI) + backend |
 
 The backend must re-implement price, slot, ZIP and cancellation checks — the frontend checks are
 for UX only.
@@ -140,11 +142,11 @@ No component changes are needed — only services/hooks.
 - **API**: Node.js — NestJS (preferred for structure/validation) or Express — TypeScript.
 - **Database**: PostgreSQL (Prisma or TypeORM). Tables: customers, vehicles, bookings,
   booking_addons, payments, service_areas, slots/blackouts, certificates, admin_users.
-- **Payments**: Stripe PaymentIntents (card + Google Pay via Payment Request), webhooks for
-  `payment_intent.succeeded` / refunds on cancellation.
+- **Payments**: Stripe PaymentIntents (Apple Pay via Express Checkout / Payment Request), webhooks for
+  `payment_intent.succeeded`.
 - **Notifications**: Twilio SMS (confirmation, day-before reminder, "on the way"), transactional
   email (SendGrid/Postmark/Resend) for booking confirmation and the digital service certificate.
 - **Admin panel**: bookings calendar, mark Zelle/Venmo paid, update status
   (in_progress/completed), issue certificates, manage prices/slots/ZIPs.
-- **Scheduling**: annual pass bookings generate the recurring schedule automatically.
+- **Scheduling**: recurring bookings generate the recurring schedule automatically.
 - Enforce slot capacity with a unique constraint on (date, slot_id) for active bookings.

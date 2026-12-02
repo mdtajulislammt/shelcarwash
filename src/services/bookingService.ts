@@ -1,12 +1,19 @@
 import { z } from 'zod';
 import { CATALOG } from '@/data/services';
-import { bookingSchema, createBookingRequestSchema } from '@/features/booking/schemas';
+import {
+  bookingSchema,
+  createBookingRequestSchema,
+  rescheduleBookingRequestSchema,
+} from '@/features/booking/schemas';
 import {
   calculateTotalDuration,
   calculateTotalPrice,
   getVehicleMultiplier,
 } from '@/features/booking/utils/pricing';
-import { getCancelEligibility } from '@/features/bookings/utils/cancellation';
+import {
+  getCancelEligibility,
+  getRescheduleEligibility,
+} from '@/features/bookings/utils/cancellation';
 import { ApiError, apiClient } from '@/lib/api/client';
 import { endpoints } from '@/lib/api/endpoints';
 import { isBookableDate } from '@/lib/dates';
@@ -32,6 +39,8 @@ export interface BookingService {
   getById(id: string): Promise<Booking>;
   /** POST /api/bookings/:id/cancel — backend enforces the 24h rule. */
   cancel(id: string): Promise<Booking>;
+  /** POST /api/bookings/:id/reschedule — backend enforces the 24h rule and slot availability. */
+  reschedule(id: string, date: string, slotId: string): Promise<Booking>;
 }
 
 function matchesLookup(b: Booking, lookup: BookingLookup): boolean {
@@ -70,7 +79,7 @@ export function createMockBookingService(opts: MockOptions = {}): BookingService
           'SLOT_UNAVAILABLE',
         );
       }
-      const isRecurring = pkg.category === 'maintenance' && req.isRecurring;
+      const isRecurring = req.isRecurring;
       const booking: Booking = {
         id: generateId('CC'),
         createdAt: now().toISOString(),
@@ -98,7 +107,7 @@ export function createMockBookingService(opts: MockOptions = {}): BookingService
         ),
         estimatedDurationMinutes: calculateTotalDuration(pkg, addOns),
         paymentMethod: req.paymentMethod,
-        // Every booking starts unpaid; card / Google Pay become "paid" via the payment intent.
+        // Every booking starts unpaid; Apple Pay becomes "paid" via the payment intent.
         paymentStatus: 'pending',
         status: 'confirmed',
         isRecurring,
@@ -138,6 +147,47 @@ export function createMockBookingService(opts: MockOptions = {}): BookingService
       }
       return updateBooking(id, { status: 'cancelled', cancelledAt: now().toISOString() })!;
     },
+
+    async reschedule(id, date, slotId) {
+      await delay(latency);
+      const parsed = rescheduleBookingRequestSchema.safeParse({ date, slotId });
+      if (!parsed.success) {
+        throw new ApiError(
+          'Invalid reschedule request',
+          422,
+          'VALIDATION_ERROR',
+          parsed.error.issues,
+        );
+      }
+      const bookings = readBookings();
+      const booking = bookings.find((b) => b.id === id);
+      if (!booking) throw new ApiError('Booking not found', 404, 'NOT_FOUND');
+      const eligibility = getRescheduleEligibility(booking, now());
+      if (!eligibility.allowed) {
+        throw new ApiError(
+          eligibility.reason ?? 'Cannot reschedule',
+          409,
+          'RESCHEDULE_WINDOW_CLOSED',
+        );
+      }
+      if (!isBookableDate(parsed.data.date, now())) {
+        throw new ApiError('That date is not bookable', 422, 'DATE_NOT_BOOKABLE');
+      }
+      if (
+        isSlotTaken(
+          bookings.filter((b) => b.id !== id),
+          parsed.data.date,
+          parsed.data.slotId,
+        )
+      ) {
+        throw new ApiError(
+          'Sorry, that time slot was just booked. Please choose another.',
+          409,
+          'SLOT_UNAVAILABLE',
+        );
+      }
+      return updateBooking(id, { date: parsed.data.date, slotId: parsed.data.slotId })!;
+    },
   };
 }
 
@@ -152,5 +202,7 @@ export function createHttpBookingService(): BookingService {
     getById: (id) => apiClient.get(endpoints.booking(id), { schema: bookingSchema }),
     cancel: (id) =>
       apiClient.post(endpoints.cancelBooking(id), undefined, { schema: bookingSchema }),
+    reschedule: (id, date, slotId) =>
+      apiClient.post(endpoints.rescheduleBooking(id), { date, slotId }, { schema: bookingSchema }),
   };
 }

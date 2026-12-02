@@ -56,11 +56,18 @@ describe('profile ↔ booking form', () => {
     expect(matchesProfile({ ...customer, phone: '9255550199' }, jane)).toBe(false);
   });
 
-  it('keeps the saved address after a studio drop-off booking', () => {
-    const studio = { ...customer, serviceType: 'studio' as const, streetAddress: '' };
-    expect(profileFromCustomer(studio, jane).streetAddress).toBe('7000 Village Pkwy');
-    expect(profileFromCustomer({ ...customer, fullName: 'Jane D.' }, jane).fullName).toBe(
-      'Jane D.',
-    );
+  it('saves the contact details and service address from the booking', () => {
+    const moved = {
+      ...customer,
+      fullName: 'Jane D.',
+      streetAddress: '1 Main St',
+      zipCode: '94526',
+    };
+    expect(profileFromCustomer(moved)).toMatchObject({
+      fullName: 'Jane D.',
+      streetAddress: '1 Main St',
+      zipCode: '94526',
+      state: 'CA',
+    });
   });
 });

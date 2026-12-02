@@ -7,13 +7,11 @@ import type { TimeSlot } from '@/types';
 export const SITE = {
   name: 'Constant Clean',
   legalName: 'Constant Clean LLC',
-  longName: 'Constant Clean Auto Detailing Studio & Mobile Concierge',
+  longName: 'Constant Clean Mobile Auto Detailing',
   phone: '(925) 404-4304',
   website: 'constantclean.org',
   email: '[BUSINESS_EMAIL]',
   timeZone: 'America/Los_Angeles',
-  /** Studio drop-off address shown in the "Service Location" step (client to confirm). */
-  studioAddress: '1080 Detailing Way, LA',
 } as const;
 
 /** ZIP → city for every ZIP code we service. */
@@ -55,14 +53,26 @@ export const TIME_SLOTS: readonly TimeSlot[] = [
 /** Number of bookable days, starting tomorrow (LA time). */
 export const BOOKING_WINDOW_DAYS = 14;
 
+/** Hours before the appointment start (LA time) until which customers can cancel or reschedule. */
+const CHANGE_NOTICE_HOURS = 24;
+
+/** Refund rule — the only place to edit it; every policy text below reuses it. */
+const REFUND_TEXT =
+  "Payments are non-refundable — if you're not satisfied, we'll come back and re-service your vehicle at no charge.";
+
 export const CANCELLATION_POLICY = {
-  freeCancellationHours: 24,
-  text: "You can cancel up to 24 hours before your appointment. Payments are non-refundable — if you're not satisfied, we'll come back and re-service your vehicle at no charge.",
-  short: 'Every service is prepaid. Cancel up to 24 hours before • re-service guarantee.',
+  noticeHours: CHANGE_NOTICE_HOURS,
+  refund: REFUND_TEXT,
+  text: `You can cancel or reschedule up to ${CHANGE_NOTICE_HOURS} hours before your appointment. ${REFUND_TEXT}`,
+  short: `Prepaid • Cancel or reschedule up to ${CHANGE_NOTICE_HOURS} hours before • Re-service guarantee`,
 } as const;
 
-/** Manual payment handles shown for Zelle / Venmo (client to provide). */
+/** Shown near add-ons, at review and on the Terms page. */
+export const CONDITION_NOTE =
+  'Heavy pet hair or soiling may add an additional cost. This will always be quoted before we start the job.';
+
+/** Where customers send Zelle / Venmo payments (booking ID as the memo). */
 export const PAYMENT_HANDLES = {
-  zelle: '[ZELLE_DETAILS]',
-  venmo: '[VENMO_HANDLE]',
+  zelle: { handle: '925 404-4304', recipient: 'Constantcleanllc' },
+  venmo: { handle: '@Eula-Thomas-9', recipient: null },
 } as const;

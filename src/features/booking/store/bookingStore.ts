@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import { DEFAULT_PACKAGE_ID, PACKAGES } from '@/data/services';
+import { DEFAULT_PACKAGE_ID } from '@/data/services';
 import { getBookableDates } from '@/lib/dates';
 import type { Customer, CustomerField } from '@/features/booking/schemas';
 import type { RecurringFrequency, VehicleCategory } from '@/types';
@@ -47,8 +47,6 @@ interface BookingFlowState {
 }
 
 const firstBookableDate = () => getBookableDates()[0].iso;
-const isMaintenance = (packageId: string) =>
-  PACKAGES.find((p) => p.id === packageId)?.category === 'maintenance';
 
 export const useBookingStore = create<BookingFlowState>()((set) => ({
   vehicle: 'sedan',
@@ -61,8 +59,7 @@ export const useBookingStore = create<BookingFlowState>()((set) => ({
   customer: EMPTY_CUSTOMER,
 
   setVehicle: (vehicle) => set({ vehicle }),
-  selectPackage: (packageId) =>
-    set((s) => ({ packageId, isRecurring: isMaintenance(packageId) ? s.isRecurring : false })),
+  selectPackage: (packageId) => set({ packageId }),
   toggleAddon: (addonId) =>
     set((s) => ({
       addonIds: s.addonIds.includes(addonId)
