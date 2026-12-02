@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { FileText } from 'lucide-react';
+import { getBusinessEmail, SITE } from '@/config/site';
 
 interface LegalPageProps {
   eyebrow: string;
@@ -26,5 +27,17 @@ export function LegalPage({ eyebrow, title, updated, children }: LegalPageProps)
         {children}
       </div>
     </div>
+  );
+}
+
+/** Shows "email or phone" once a real business email is set, or only the phone while placeholder. */
+export function BusinessContact() {
+  const email = getBusinessEmail();
+  return email ? (
+    <>
+      <strong>{email}</strong> or <strong>{SITE.phone}</strong>
+    </>
+  ) : (
+    <strong>{SITE.phone}</strong>
   );
 }

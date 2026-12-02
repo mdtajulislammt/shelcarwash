@@ -1,15 +1,20 @@
-import { LegalPage } from '@/components/layout/LegalPage';
+import { BusinessContact, LegalPage } from '@/components/layout/LegalPage';
 import {
   CANCELLATION_POLICY,
   CONDITION_NOTE,
   PAYMENT_HANDLES,
   SERVICE_AREA_CITIES,
   SITE,
+  VEHICLE_DISCLAIMER,
 } from '@/config/site';
+
+const DISCLAIMER_SPLIT = VEHICLE_DISCLAIMER.indexOf(': ');
+const DISCLAIMER_TITLE = VEHICLE_DISCLAIMER.slice(0, DISCLAIMER_SPLIT);
+const DISCLAIMER_BODY = VEHICLE_DISCLAIMER.slice(DISCLAIMER_SPLIT + 2);
 
 export function TermsPage() {
   return (
-    <LegalPage eyebrow="Legal" title="Terms of Service" updated="November 2026">
+    <LegalPage eyebrow="Legal" title="Terms of Service" updated="December 2026">
       <section>
         <h2>Bookings & service area</h2>
         <p>
@@ -52,9 +57,15 @@ export function TermsPage() {
         </p>
       </section>
       <section>
+        <h2>Disclaimer</h2>
+        <p>
+          <strong>{DISCLAIMER_TITLE}</strong>: {DISCLAIMER_BODY}
+        </p>
+      </section>
+      <section>
         <h2>Contact</h2>
         <p>
-          Questions? Reach us at <strong>{SITE.email}</strong> or <strong>{SITE.phone}</strong>.
+          Questions? Reach us at <BusinessContact />.
         </p>
       </section>
     </LegalPage>

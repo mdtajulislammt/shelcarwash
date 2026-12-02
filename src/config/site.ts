@@ -14,6 +14,12 @@ export const SITE = {
   timeZone: 'America/Los_Angeles',
 } as const;
 
+/** Returns the configured business email, or null while still set to the placeholder. */
+export function getBusinessEmail(email: string = SITE.email): string | null {
+  const trimmed = email.trim();
+  return trimmed && trimmed !== '[BUSINESS_EMAIL]' ? trimmed : null;
+}
+
 /** ZIP → city for every ZIP code we service. */
 export const SERVICE_AREA_ZIPS: Readonly<Record<string, ServiceAreaCity>> = {
   '94568': 'Dublin',
@@ -70,6 +76,10 @@ export const CANCELLATION_POLICY = {
 /** Shown near add-ons, at review and on the Terms page. */
 export const CONDITION_NOTE =
   'Heavy pet hair or soiling may add an additional cost. This will always be quoted before we start the job.';
+
+/** Shown on the Terms page under Disclaimer. */
+export const VEHICLE_DISCLAIMER =
+  "Liability for Vehicle Electrical and Mechanical Issues: Our car wash uses a water pressure system which may, in rare cases, interact with pre-existing or unknown issues in a vehicle's electrical or mechanical systems. We are not responsible for any issues that may arise, including but not limited to the vehicle not starting, if such problems are a result of pre-existing conditions, manufacturer defects, or vulnerabilities to water exposure.";
 
 /** Where customers send Zelle / Venmo payments (booking ID as the memo). */
 export const PAYMENT_HANDLES = {

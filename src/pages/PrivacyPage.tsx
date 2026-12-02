@@ -1,4 +1,4 @@
-import { LegalPage } from '@/components/layout/LegalPage';
+import { BusinessContact, LegalPage } from '@/components/layout/LegalPage';
 import { SITE } from '@/config/site';
 
 export function PrivacyPage() {
@@ -40,8 +40,7 @@ export function PrivacyPage() {
         <h2>Your choices</h2>
         <p>
           You can ask us to access, correct or delete your information at any time by contacting{' '}
-          <strong>{SITE.email}</strong> or <strong>{SITE.phone}</strong>. California residents have
-          additional rights under the CCPA.
+          <BusinessContact />. California residents have additional rights under the CCPA.
         </p>
       </section>
     </LegalPage>
