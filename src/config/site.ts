@@ -10,7 +10,7 @@ export const SITE = {
   longName: 'Constant Clean Mobile Auto Detailing',
   phone: '(925) 404-4304',
   website: 'constantclean.org',
-  email: '[BUSINESS_EMAIL]',
+  email: 'ythomas@constantclean.org',
   timeZone: 'America/Los_Angeles',
 } as const;
 
