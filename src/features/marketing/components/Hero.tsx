@@ -1,4 +1,5 @@
 import { Award, Calendar, CheckCircle2, ShieldCheck, Sparkles } from 'lucide-react';
+import heroImg from '@/assets/images/work/hero-wax-mercedes.webp';
 
 interface HeroProps {
   onStartBooking: () => void;
@@ -11,10 +12,9 @@ export function Hero({ onStartBooking, onExploreServices }: HeroProps) {
       {/* Full-bleed background detailing image with black blur overlay */}
       <div className="absolute inset-0 z-0">
         <img
-          src="https://images.unsplash.com/photo-1617814076367-b759c7d7e738?auto=format&fit=crop&w=2000&q=80"
-          alt="Auto Detailing Background"
-          className="w-full h-full object-cover object-center filter blur-sm opacity-30 scale-105"
-          referrerPolicy="no-referrer"
+          src={heroImg}
+          alt="Constant Clean detailer machine-polishing a black Mercedes-Benz"
+          className="w-full h-full object-cover object-[center_35%] filter blur-sm opacity-30 scale-105"
         />
         {/* Black blur overlay extending across the page */}
         <div className="absolute inset-0 bg-page/70 backdrop-blur-md" />

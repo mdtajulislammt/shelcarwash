@@ -1,13 +1,9 @@
 import { useState } from 'react';
 import { ArrowRightLeft, CheckCircle2, Sparkles, Star } from 'lucide-react';
-import { BEFORE_AFTER_GALLERY } from '@/data/gallery';
+import { BEFORE_AFTER_GALLERY, WORK_GALLERY } from '@/data/gallery';
 
 export function BeforeAfterGallery() {
-  const [sliderPositions, setSliderPositions] = useState<Record<string, number>>({
-    '1': 50,
-    '2': 50,
-    '3': 50,
-  });
+  const [sliderPositions, setSliderPositions] = useState<Record<string, number>>({});
 
   const handleSliderChange = (id: string, val: number) => {
     setSliderPositions((prev) => ({ ...prev, [id]: val }));
@@ -28,12 +24,16 @@ export function BeforeAfterGallery() {
           Interactive Before & After Results
         </h2>
         <p className="text-zinc-400 text-sm mt-1 max-w-2xl">
-          Drag the interactive slider to compare paint correction, interior steam extraction, and
-          ceramic coating gloss transformations.
+          Drag the slider to compare real Constant Clean jobs — interior extraction and engine bay
+          detailing, plus a gallery of recent exterior, ceramic, and polish work.
         </p>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+      <div
+        className={`grid grid-cols-1 gap-8 ${
+          BEFORE_AFTER_GALLERY.length === 2 ? 'lg:grid-cols-2' : 'lg:grid-cols-3'
+        }`}
+      >
         {BEFORE_AFTER_GALLERY.map((item) => {
           const pos = sliderPositions[item.id] ?? 50;
 
@@ -107,6 +107,40 @@ export function BeforeAfterGallery() {
             </div>
           );
         })}
+      </div>
+
+      <div className="space-y-6">
+        <div>
+          <span className="text-xs font-bold uppercase tracking-wider text-brand">Our Work</span>
+          <h3 className="text-2xl font-extrabold text-white mt-2">Recent jobs from the team</h3>
+          <p className="text-zinc-400 text-sm mt-1 max-w-2xl">
+            Exterior details, ceramic coatings, paint polish, and interior work — all photographed
+            on real Constant Clean appointments.
+          </p>
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          {WORK_GALLERY.map((photo) => (
+            <figure
+              key={photo.id}
+              className="bg-surface-2 rounded-3xl border border-zinc-800 overflow-hidden shadow-xl flex flex-col"
+            >
+              <div className="relative h-64 w-full">
+                <img
+                  src={photo.src}
+                  alt={photo.alt}
+                  className="w-full h-full object-cover"
+                  loading="lazy"
+                />
+              </div>
+              <figcaption className="p-4">
+                <span className="text-[10px] font-bold uppercase tracking-widest text-brand">
+                  {photo.category}
+                </span>
+                <p className="text-sm font-semibold text-white mt-0.5">{photo.caption}</p>
+              </figcaption>
+            </figure>
+          ))}
+        </div>
       </div>
 
       {/* Stats Section */}
